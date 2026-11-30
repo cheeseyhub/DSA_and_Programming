@@ -122,6 +122,49 @@ public:
             pivot_row++;
         }
     }
+    void reduced_echelon_form()
+    {
+        int pivot_row = 0;
+        for (int col = 0; col < this->cols && pivot_row < this->rows; col++)
+        {
+            int max_row = pivot_row;
+            for (int k = pivot_row + 1; k < this->rows; k++)
+            {
+                if (std::abs(matrix[k][col]) > 1e-10)
+                {
+                    max_row = k;
+                }
+            }
+
+            if (std::abs(matrix[max_row][col]) < 1e-9)
+            {
+                continue;
+            }
+
+            if (max_row != pivot_row)
+            {
+                this->swap_rows(max_row, pivot_row);
+            }
+
+            double pivot_val = matrix[pivot_row][col];
+
+            for (int j = col; j < this->cols; j++)
+            {
+                matrix[pivot_row][j] /= pivot_val;
+            }
+
+            for (int k = 0; k < this->rows; k++)
+            {
+                if (k != pivot_row && std::abs(matrix[k][col]) > 1e-9)
+                {
+                    double factor = matrix[k][col];
+                    this->other_row_plus_row_times_n(k, pivot_row, factor);
+                }
+            }
+
+            pivot_row++;
+        }
+    }
     std::vector<std::vector<double>> createElementaryMatrix()
     {
         std::vector<std::vector<double>> elementaryMatrix(this->rows, std::vector<double>(this->cols));
@@ -239,8 +282,8 @@ int main()
     m1.printMatrix();
 
     Matrix m2(matrix2);
-    Matrix inverse_of_m2 = m2.inverse();
-    inverse_of_m2.printMatrix();
+    m2.reduced_echelon_form();
+    m2.printMatrix();
 
     return 0;
 }
