@@ -42,6 +42,11 @@ void find_path(std::vector<std::string> &labyrinth)
     std::vector<std::vector<bool>> visitied(labyrinth.size(), std::vector<bool>(labyrinth[0].size()));
     position.push({start_i, start_j});
 
+    // Direction array
+    int di[] = {-1, 1, 0, 0};
+    int dj[] = {0, 0, -1, 1};
+
+    char dir[] = {'U', 'D', 'L', 'R'};
     while (!position.empty())
     {
         int current_i = position.front().first;
@@ -49,60 +54,78 @@ void find_path(std::vector<std::string> &labyrinth)
 
         position.pop();
 
-        visitied[current_i][current_j] = true;
-
-        // Moving up
-
-        if (
-            current_i - 1 >= 0 && !visitied[current_i - 1][current_j] &&
-            (labyrinth[current_i - 1][current_j] == '.' || labyrinth[current_i - 1][current_j] == 'B')
-
-        )
+        for (int k = 0; k < 4; k++)
         {
-            visitied[current_i - 1][current_j] = true;
-            position.push({current_i - 1, current_j});
+            int next_i = current_i + di[k];
+            int next_j = current_j + dj[k];
 
-            steps[current_i - 1][current_j] = 'U';
+            if (next_i >= 0 && next_i < height && next_j >= 0 && next_j < width &&
+
+                !visitied[next_i][next_j] &&
+                (labyrinth[next_i][next_j] == '.' || labyrinth[next_i][next_j] == 'B'))
+            {
+                visitied[next_i][next_j] = true;
+                position.push({next_i, next_j});
+                steps[next_i][next_j] = dir[k];
+            }
         }
 
-        // Moving Down
-        if (
+        // Below commented is my version of the solution without direction array;
 
-            current_i + 1 < height && !visitied[current_i + 1][current_j] &&
-            (labyrinth[current_i + 1][current_j] == '.' || labyrinth[current_i + 1][current_j] == 'B'))
-        {
-            visitied[current_i + 1][current_j] = true;
-            position.push({current_i + 1, current_j});
+        // visitied[current_i][current_j] = true;
 
-            steps[current_i + 1][current_j] = 'D';
-        }
+        // // Moving up
 
-        // Moving Left;
+        // if (
+        //     current_i - 1 >= 0 && !visitied[current_i - 1][current_j] &&
+        //     (labyrinth[current_i - 1][current_j] == '.' || labyrinth[current_i - 1][current_j] == 'B')
 
-        if (
-            current_j - 1 >= 0 && !visitied[current_i][current_j - 1] &&
-            (labyrinth[current_i][current_j - 1] == '.' || labyrinth[current_i][current_j - 1] == 'B')
+        // )
+        // {
+        //     visitied[current_i - 1][current_j] = true;
+        //     position.push({current_i - 1, current_j});
 
-        )
-        {
-            visitied[current_i][current_j - 1] = true;
-            position.push({current_i, current_j - 1});
+        //     steps[current_i - 1][current_j] = 'U';
+        // }
 
-            steps[current_i][current_j - 1] = 'L';
-        }
+        // // Moving Down
+        // if (
 
-        // Moving Right ;
+        //     current_i + 1 < height && !visitied[current_i + 1][current_j] &&
+        //     (labyrinth[current_i + 1][current_j] == '.' || labyrinth[current_i + 1][current_j] == 'B'))
+        // {
+        //     visitied[current_i + 1][current_j] = true;
+        //     position.push({current_i + 1, current_j});
 
-        if (
-            current_j + 1 < width && !visitied[current_i][current_j + 1] &&
-            (labyrinth[current_i][current_j + 1] == '.' || labyrinth[current_i][current_j + 1] == 'B')
+        //     steps[current_i + 1][current_j] = 'D';
+        // }
 
-        )
-        {
-            visitied[current_i][current_j + 1] = true;
-            position.push({current_i, current_j + 1});
-            steps[current_i][current_j + 1] = 'R';
-        }
+        // // Moving Left;
+
+        // if (
+        //     current_j - 1 >= 0 && !visitied[current_i][current_j - 1] &&
+        //     (labyrinth[current_i][current_j - 1] == '.' || labyrinth[current_i][current_j - 1] == 'B')
+
+        // )
+        // {
+        //     visitied[current_i][current_j - 1] = true;
+        //     position.push({current_i, current_j - 1});
+
+        //     steps[current_i][current_j - 1] = 'L';
+        // }
+
+        // // Moving Right ;
+
+        // if (
+        //     current_j + 1 < width && !visitied[current_i][current_j + 1] &&
+        //     (labyrinth[current_i][current_j + 1] == '.' || labyrinth[current_i][current_j + 1] == 'B')
+
+        // )
+        // {
+        //     visitied[current_i][current_j + 1] = true;
+        //     position.push({current_i, current_j + 1});
+        //     steps[current_i][current_j + 1] = 'R';
+        // }
         if (current_i == end_i && current_j == end_j)
         {
 
