@@ -15,6 +15,8 @@ std::vector<std::string> get_vector(int height, int width)
 }
 void find_path(std::vector<std::string> &labyrinth)
 {
+    int height = labyrinth.size();
+    int width = labyrinth[0].size();
     int start_i, end_i;
     int start_j, end_j;
 
@@ -35,13 +37,10 @@ void find_path(std::vector<std::string> &labyrinth)
         }
     }
 
-    std::vector<char> steps;
+    std::vector<std::vector<char>> steps(height, std::vector<char>(width));
     std::queue<std::pair<int, int>> position;
     std::vector<std::vector<bool>> visitied(labyrinth.size(), std::vector<bool>(labyrinth[0].size()));
     position.push({start_i, start_j});
-
-    int height = labyrinth.size();
-    int width = labyrinth[0].size();
 
     while (!position.empty())
     {
@@ -61,8 +60,9 @@ void find_path(std::vector<std::string> &labyrinth)
         )
         {
             visitied[current_i - 1][current_j] = true;
-            steps.push_back('U');
             position.push({current_i - 1, current_j});
+
+            steps[current_i - 1][current_j] = 'U';
         }
 
         // Moving Down
@@ -72,8 +72,9 @@ void find_path(std::vector<std::string> &labyrinth)
             (labyrinth[current_i + 1][current_j] == '.' || labyrinth[current_i + 1][current_j] == 'B'))
         {
             visitied[current_i + 1][current_j] = true;
-            steps.push_back('D');
             position.push({current_i + 1, current_j});
+
+            steps[current_i + 1][current_j] = 'D';
         }
 
         // Moving Left;
@@ -85,8 +86,9 @@ void find_path(std::vector<std::string> &labyrinth)
         )
         {
             visitied[current_i][current_j - 1] = true;
-            steps.push_back('L');
             position.push({current_i, current_j - 1});
+
+            steps[current_i][current_j - 1] = 'L';
         }
 
         // Moving Right ;
@@ -98,8 +100,8 @@ void find_path(std::vector<std::string> &labyrinth)
         )
         {
             visitied[current_i][current_j + 1] = true;
-            steps.push_back('R');
             position.push({current_i, current_j + 1});
+            steps[current_i][current_j + 1] = 'R';
         }
         if (current_i == end_i && current_j == end_j)
         {
@@ -108,11 +110,54 @@ void find_path(std::vector<std::string> &labyrinth)
         }
     }
 
-    while (!steps.empty())
+    if (!visitied[end_i][end_j])
     {
-        std::cout << steps.front() << std::endl;
-        steps.pop_back();
+        std::cout << "NO\n";
+        return;
     }
+    else
+    {
+        std::cout << "YES\n";
+    }
+
+    int path_length = 0;
+    // Moving back using the steps
+    int steps_i = end_i;
+    int steps_j = end_j;
+
+    std::stack<char> backwards;
+
+    while (steps_i != start_i || steps_j != start_j)
+    {
+        backwards.push(steps[steps_i][steps_j]);
+        if (steps[steps_i][steps_j] == 'D')
+        {
+            steps_i--;
+        }
+        else if (steps[steps_i][steps_j] == 'U')
+        {
+            steps_i++;
+        }
+        else if (steps[steps_i][steps_j] == 'L')
+        {
+            steps_j++;
+        }
+        else if (steps[steps_i][steps_j] == 'R')
+        {
+            steps_j--;
+        }
+        path_length++;
+    }
+
+    // Printing the path length;
+    std::cout << path_length << std::endl;
+
+    while (!backwards.empty())
+    {
+        std::cout << backwards.top();
+        backwards.pop();
+    }
+    std::cout << std::endl;
 }
 
 int main()
