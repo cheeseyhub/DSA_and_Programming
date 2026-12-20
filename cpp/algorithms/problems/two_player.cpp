@@ -1,12 +1,12 @@
 #include <bits/stdc++.h>
 
-std::deque<long> get_numbers(int numbers)
+std::vector<long long> get_numbers(int numbers)
 {
-    std::deque<long> a;
+    std::vector<long long> a;
 
     for (long i = 0; i < numbers; i++)
     {
-        long n;
+        long long n;
         std::cin >> n;
         a.push_back(n);
     }
@@ -17,74 +17,42 @@ int main()
 
     long numbers;
     std::cin >> numbers;
-    std::deque<long> numbers_array = get_numbers(numbers);
+    std::vector<std::vector<long long>> dp(numbers, std::vector<long long>(numbers, 0));
 
-    long player_one_score = 0;
-    long player_two_score = 0;
-
-    bool turn_of_first = true;
-    while (!numbers_array.empty())
+    std::vector<long long> input_array = get_numbers(numbers);
+    for (int i = 0; i < numbers; i++)
     {
-        if (turn_of_first)
+        if ((numbers - 1) % 2 == 0)
         {
-            // Player one will try to get the maximum value
-            if (numbers_array.front() >= numbers_array.back())
-            {
-
-                long front_number = numbers_array.front();
-                numbers_array.pop_front();
-
-                // If the next number is bigger put the previous number back and pop from the back.
-                if (front_number < numbers_array.front())
-                {
-                    numbers_array.push_front(front_number);
-                    player_one_score += numbers_array.back();
-                    numbers_array.pop_back();
-                }
-                else
-                {
-                    player_one_score += front_number;
-                }
-            }
-            else if (numbers_array.front() < numbers_array.back())
-            {
-
-                long back_number = numbers_array.back();
-                numbers_array.pop_back();
-
-                if (back_number < numbers_array.back())
-                {
-                    numbers_array.push_back(back_number);
-                    player_one_score += numbers_array.front();
-                    numbers_array.pop_front();
-                }
-                else
-                {
-                    player_one_score += back_number;
-                }
-            }
+            dp[i][i] = input_array[i];
         }
         else
         {
+            dp[i][i] = 0;
+        }
+    }
 
-            // Player two logic he also pops the biggest one
-            if (numbers_array.front() >= numbers_array.back())
+    for (int cards_left = 2; cards_left <= numbers; cards_left++)
+    {
+        for (int left = 0; left + cards_left - 1 < numbers; left++)
+        {
+            int right = left + cards_left - 1;
+
+            if ((numbers - cards_left) % 2 == 0)
             {
-                player_two_score += numbers_array.front();
-                numbers_array.pop_front();
+                long long pick_left = input_array[left] + dp[left + 1][right];
+                long long pick_right = input_array[right] + dp[left][right - 1];
+
+                dp[left][right] = std::max(pick_left, pick_right);
             }
             else
             {
-
-                player_two_score += numbers_array.back();
-                numbers_array.pop_back();
+                dp[left][right] = std::min(dp[left + 1][right], dp[left][right - 1]);
             }
         }
-
-        turn_of_first = !turn_of_first;
     }
 
-    std::cout << player_one_score << std::endl;
+    std::cout << dp[0][numbers - 1] << "\n";
 
     return 0;
 }
